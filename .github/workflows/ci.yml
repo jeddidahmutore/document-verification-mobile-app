@@ -16,15 +16,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: blockchain/package-lock.json
-      - run: npm ci
+          node-version: 22
+      - run: npm install --no-audit --no-fund
       - run: npx hardhat test
 
   app:
     name: Flutter app
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -41,12 +41,19 @@ jobs:
           npx playwright install --with-deps chromium
           python3 -m http.server 8080 --directory build/web &
           sleep 2
-          mkdir -p screenshots
-          node tool/screenshots.mjs http://localhost:8080 screenshots
+          mkdir -p docs/screenshots
+          node tool/screenshots.mjs http://localhost:8080 docs/screenshots
+      - name: Commit refreshed screenshots
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots
+          git diff --cached --quiet || (git commit -m "Update app screenshots [skip ci]" && git push)
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots
-          path: screenshots/
+          path: docs/screenshots/
       - uses: actions/upload-artifact@v4
         with:
           name: web-build
