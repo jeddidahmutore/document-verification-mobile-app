@@ -69,6 +69,7 @@ class _ShellState extends State<Shell> {
         ];
         return Scaffold(
           appBar: AppBar(
+            automaticallyImplyLeading: false,
             title: Text(_titles[_index], style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.navy)),
             actions: [
               Padding(
